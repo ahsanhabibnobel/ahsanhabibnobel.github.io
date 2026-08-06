@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahsan Habib Nobel — Literacy &amp; Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F3E8;
+    --paper-2:#F0EADA;
+    --ink:#1C1B18;
+    --ink-soft:#544F45;
+    --green:#0B3D2E;
+    --green-2:#134D3A;
+    --red:#C93F22;
+    --gold:#E0A23D;
+    --slate:#4A5A5E;
+    --rule:rgba(28,27,24,0.10);
+    --rule-strong:rgba(28,27,24,0.18);
+    --paper-shadow: 0 1px 0 rgba(28,27,24,0.06);
+    --radius: 3px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+
+  /* ruled-paper texture */
+  .ruled{
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px, transparent 37px,
+      var(--rule) 37px, var(--rule) 38px
+    );
+  }
+
+  ::selection{ background:var(--gold); color:var(--ink); }
+
+  a{ color:inherit; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--red);
+    font-weight:600;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:''; width:22px; height:1px; background:var(--red); display:inline-block;
+  }
+
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:600; letter-spacing:-0.01em; }
+
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 32px; }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(247,243,232,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--rule);
+    transition:transform .4s ease;
+  }
+  nav .wrap{ display:flex; align-items:center; justify-content:space-between; height:60px; }
+  .nav-mark{ font-family:'Fraunces',serif; font-weight:600; font-size:17px; letter-spacing:-.01em; }
+  .nav-mark span{ color:var(--red); }
+  .nav-links{ display:flex; gap:28px; list-style:none; }
+  .nav-links a{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.08em;
+    text-transform:uppercase; text-decoration:none; color:var(--ink-soft);
+    position:relative; padding-bottom:3px;
+  }
+  .nav-links a::after{
+    content:''; position:absolute; left:0; right:100%; bottom:0; height:1px; background:var(--red);
+    transition:right .25s ease;
+  }
+  .nav-links a:hover{ color:var(--ink); }
+  .nav-links a:hover::after{ right:0; }
+  @media(max-width:700px){ .nav-links{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    position:relative;
+    padding-top:100px;
+    padding-bottom:60px;
+  }
+  header.hero .wrap{ position:relative; z-index:2; }
+
+  .hero-photo-frame{
+    position:absolute; top:100px; right:32px; width:150px; height:150px;
+    border:1px solid var(--rule-strong); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; animation: dropIn .8s .4s ease forwards;
+  }
+  .hero-photo-frame::before,
+  .hero-photo-frame::after{
+    content:''; position:absolute; border-radius:50%;
+  }
+  .hero-photo-frame::before{ inset:-10px; border:1px dashed var(--rule-strong); animation: spin 40s linear infinite; }
+  @media(max-width:820px){ .hero-photo-frame{ display:none; } }
+
+  h1.name{
+    font-size:clamp(44px, 9vw, 92px);
+    line-height:0.96;
+    text-transform:uppercase;
+    max-width:820px;
+    opacity:0; transform:translateY(24px);
+    animation: riseIn .9s .15s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  h1.name em{ font-style:italic; color:var(--green); font-weight:500; }
+
+  .role-line{
+    margin-top:22px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:clamp(14px,2.4vw,18px);
+    color:var(--ink-soft);
+    display:flex; align-items:baseline; gap:10px;
+    opacity:0; animation: riseIn .8s .5s ease forwards;
+  }
+  .role-line .cursor{
+    width:9px; height:1.1em; background:var(--red); display:inline-block; transform:translateY(2px);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  .hero-sub{
+    margin-top:26px; max-width:520px; color:var(--ink-soft); font-size:16.5px;
+    opacity:0; animation: riseIn .8s .7s ease forwards;
+  }
+
+  .hero-cta{ margin-top:38px; display:flex; gap:16px; flex-wrap:wrap;
+    opacity:0; animation: riseIn .8s .85s ease forwards;
+  }
+  .btn{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase;
+    text-decoration:none; padding:13px 22px; border-radius:2px; display:inline-flex; align-items:center; gap:8px;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .btn-solid{ background:var(--green); color:var(--paper); }
+  .btn-solid:hover{ transform:translateY(-2px); box-shadow:0 6px 0 rgba(11,61,46,0.25); }
+  .btn-line{ border:1px solid var(--rule-strong); color:var(--ink); }
+  .btn-line:hover{ border-color:var(--ink); transform:translateY(-2px); }
+
+  .scroll-cue{
+    position:absolute; bottom:26px; left:32px; display:flex; align-items:center; gap:10px;
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft);
+  }
+  .scroll-cue .line{ width:1px; height:34px; background:var(--rule-strong); position:relative; overflow:hidden; }
+  .scroll-cue .line::after{
+    content:''; position:absolute; top:-100%; left:0; width:100%; height:100%; background:var(--red);
+    animation: scrollLine 1.8s ease-in-out infinite;
+  }
+
+  /* ---------- MARQUEE ---------- */
+  .marquee{
+    background:var(--green); color:var(--paper); overflow:hidden; white-space:nowrap;
+    border-top:1px solid var(--green-2); border-bottom:1px solid var(--green-2);
+    padding:14px 0;
+  }
+  .marquee-track{ display:inline-flex; gap:40px; animation: marquee 32s linear infinite; }
+  .marquee-track span{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:.1em; text-transform:uppercase;
+    display:inline-flex; align-items:center; gap:40px;
+  }
+  .marquee-track span.dot::before{ content:'●'; color:var(--gold); font-size:6px; margin-right:40px; }
+
+  /* ---------- SECTION shared ---------- */
+  section{ padding:110px 0; position:relative; }
+  .section-head{ margin-bottom:56px; max-width:640px; }
+  .section-head h2{ font-size:clamp(30px,4.4vw,46px); margin-top:14px; text-transform:uppercase; letter-spacing:-.01em; }
+  .section-head p{ margin-top:14px; color:var(--ink-soft); font-size:15.5px; max-width:520px; }
+
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+  .reveal-stagger > *{ opacity:0; transform:translateY(22px); transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  .reveal-stagger.in-view > *{ opacity:1; transform:translateY(0); }
+  .reveal-stagger.in-view > *:nth-child(1){ transition-delay:.02s; }
+  .reveal-stagger.in-view > *:nth-child(2){ transition-delay:.09s; }
+  .reveal-stagger.in-view > *:nth-child(3){ transition-delay:.16s; }
+  .reveal-stagger.in-view > *:nth-child(4){ transition-delay:.23s; }
+  .reveal-stagger.in-view > *:nth-child(5){ transition-delay:.30s; }
+  .reveal-stagger.in-view > *:nth-child(6){ transition-delay:.37s; }
+  .reveal-stagger.in-view > *:nth-child(7){ transition-delay:.44s; }
+  .reveal-stagger.in-view > *:nth-child(8){ transition-delay:.51s; }
+
+  /* ---------- NOW / CURRENT ROLE ---------- */
+  #now{ background:var(--paper-2); }
+  .now-card{
+    border:1px solid var(--rule-strong); background:var(--paper); border-radius:4px; padding:44px;
+    position:relative; overflow:hidden;
+  }
+  .now-card::before{
+    content:''; position:absolute; top:0; left:0; width:5px; height:100%; background:var(--green);
+  }
+  .now-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:24px; flex-wrap:wrap; margin-bottom:30px; }
+  .now-title h3{ font-size:clamp(24px,3.4vw,32px); }
+  .now-title .org{ margin-top:6px; color:var(--green); font-weight:600; font-family:'IBM Plex Mono',monospace; font-size:14px; }
+  .now-title .meta{ margin-top:4px; color:var(--ink-soft); font-size:13.5px; }
+
+  .stamp{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.1em; font-weight:600;
+    color:var(--red); border:2px solid var(--red); border-radius:3px; padding:8px 14px;
+    transform:rotate(-6deg) scale(0.9); opacity:0;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:transform .6s cubic-bezier(.2,.9,.3,1.4), opacity .6s ease;
+  }
+  .stamp.in-view{ transform:rotate(-6deg) scale(1); opacity:1; }
+  .stamp::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--red); animation:pulse 2s ease-in-out infinite; }
+
+  .duties-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--rule); border:1px solid var(--rule); }
+  .duty{ background:var(--paper); padding:22px 24px; }
+  .duty .idx{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--red); letter-spacing:.08em; }
+  .duty h4{ font-family:'Fraunces',serif; font-weight:600; font-size:16.5px; margin-top:8px; }
+  .duty p{ margin-top:7px; font-size:13.6px; color:var(--ink-soft); line-height:1.55; }
+  @media(max-width:700px){ .duties-grid{ grid-template-columns:1fr; } .now-card{ padding:28px; } }
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{ position:relative; padding-left:34px; }
+  .timeline::before{ content:''; position:absolute; left:5px; top:6px; bottom:6px; width:1px; background:var(--rule-strong); }
+  .t-item{ position:relative; padding-bottom:52px; }
+  .t-item:last-child{ padding-bottom:0; }
+  .t-item::before{
+    content:''; position:absolute; left:-34px; top:4px; width:11px; height:11px; border-radius:50%;
+    background:var(--paper); border:2px solid var(--green);
+  }
+  .t-item.current::before{ background:var(--red); border-color:var(--red); }
+  .t-date{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--red); }
+  .t-item h3{ font-size:22px; margin-top:8px; }
+  .t-org{ color:var(--green-2); font-weight:600; font-size:14.5px; margin-top:4px; }
+  .t-desc{ margin-top:10px; color:var(--ink-soft); font-size:14.5px; max-width:560px; }
+
+  /* ---------- SKILLS ---------- */
+  .skills-cols{ display:grid; grid-template-columns:1fr 1fr; gap:56px; }
+  @media(max-width:760px){ .skills-cols{ grid-template-columns:1fr; gap:36px; } }
+  .skill-group h3{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:22px; font-weight:600; }
+  .skill-row{ margin-bottom:16px; }
+  .skill-row .lbl{ display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:6px; }
+  .skill-row .lbl .pct{ font-family:'IBM Plex Mono',monospace; color:var(--ink-soft); font-size:11.5px; }
+  .bar-track{ height:5px; background:var(--rule); border-radius:3px; overflow:hidden; }
+  .bar-fill{ height:100%; background:var(--green); width:0%; border-radius:3px; transition:width 1.1s cubic-bezier(.2,.7,.2,1); }
+  .bar-fill.tech{ background:var(--green); }
+  .bar-fill.prof{ background:var(--red); }
+
+  .chip-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+  .chip{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.04em;
+    border:1px solid var(--rule-strong); border-radius:20px; padding:7px 14px; color:var(--ink-soft);
+  }
+
+  /* ---------- GRID CARDS (education / achievements) ---------- */
+  #edu{ background:var(--paper-2); }
+  .card-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  @media(max-width:820px){ .card-grid{ grid-template-columns:1fr 1fr; } }
+  @media(max-width:560px){ .card-grid{ grid-template-columns:1fr; } }
+  .card{ background:var(--paper); border:1px solid var(--rule-strong); border-radius:3px; padding:24px; transition:transform .25s ease, box-shadow .25s ease; }
+  .card:hover{ transform:translateY(-4px); box-shadow:0 12px 24px rgba(11,61,46,0.08); }
+  .card .yr{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--red); letter-spacing:.06em; }
+  .card h4{ font-family:'Fraunces',serif; font-weight:600; font-size:17px; margin-top:8px; }
+  .card .org{ font-size:13px; color:var(--ink-soft); margin-top:5px; }
+  .card .extra{ font-size:12.5px; color:var(--slate); margin-top:8px; font-family:'IBM Plex Mono',monospace; }
+
+  .badge-card{ display:flex; gap:14px; align-items:flex-start; padding:20px; border:1px solid var(--rule-strong); border-radius:3px; background:var(--paper); }
+  .badge-ribbon{ flex:0 0 auto; width:34px; height:34px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; color:var(--ink); font-family:'Fraunces',serif; font-weight:700; }
+  .badge-card h4{ font-size:15px; font-family:'Fraunces',serif; font-weight:600; }
+  .badge-card p{ font-size:12.8px; color:var(--ink-soft); margin-top:4px; }
+
+  /* ---------- PROJECTS ---------- */
+  .proj-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  @media(max-width:820px){ .proj-grid{ grid-template-columns:1fr; } }
+  .proj-card{ border:1px solid var(--rule-strong); border-radius:3px; padding:26px; position:relative; overflow:hidden; background:var(--paper); }
+  .proj-card .tool{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--green-2); letter-spacing:.06em; text-transform:uppercase; }
+  .proj-card h4{ margin-top:10px; font-size:19px; }
+  .proj-card p{ margin-top:9px; font-size:13.6px; color:var(--ink-soft); }
+  .proj-card .yr-tag{ position:absolute; top:18px; right:18px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); }
+
+  /* ---------- FOOTER / CONTACT ---------- */
+  footer{ background:var(--green); color:var(--paper); padding:100px 0 40px; }
+  footer .wrap{ position:relative; }
+  footer h2{ font-size:clamp(34px,6vw,64px); text-transform:uppercase; max-width:720px; }
+  footer h2 em{ color:var(--gold); font-style:italic; font-weight:500; }
+  footer p.lead{ margin-top:18px; color:rgba(247,243,232,0.7); max-width:460px; font-size:15px; }
+  .contact-links{ margin-top:44px; display:flex; flex-wrap:wrap; gap:14px; }
+  .contact-links a{
+    text-decoration:none; border:1px solid rgba(247,243,232,0.28); border-radius:2px; padding:13px 20px;
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:.05em; display:inline-flex; gap:9px; align-items:center;
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .contact-links a:hover{ background:rgba(247,243,232,0.08); border-color:rgba(247,243,232,0.6); }
+  .foot-bottom{ margin-top:80px; padding-top:24px; border-top:1px solid rgba(247,243,232,0.15); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.06em; color:rgba(247,243,232,0.55); }
+
+  /* ---------- keyframes ---------- */
+  @keyframes riseIn{ to{ opacity:1; transform:translateY(0); } }
+  @keyframes dropIn{ to{ opacity:1; } }
+  @keyframes blink{ 50%{ opacity:0; } }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @keyframes marquee{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  @keyframes scrollLine{ 0%{ top:-100%; } 60%{ top:100%; } 100%{ top:100%; } }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001s !important; animation-iteration-count:1 !important; transition-duration:0.001s !important; }
+    .reveal, .reveal-stagger > *{ opacity:1 !important; transform:none !important; }
+  }
+
+  :focus-visible{ outline:2px solid var(--red); outline-offset:3px; }
+</style>
+</head>
+<body class="ruled">
+
+<nav>
+  <div class="wrap">
+    <div class="nav-mark">A. H. <span>Nobel</span></div>
+    <ul class="nav-links">
+      <li><a href="#now">Now</a></li>
+      <li><a href="#journey">Journey</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#edu">Education</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-photo-frame"></div>
+  <div class="wrap">
+    <div class="eyebrow">Narail, Bangladesh — Field &amp; Systems</div>
+    <h1 class="name">Ahsan Habib<br><em>Nobel</em></h1>
+    <div class="role-line">
+      <span id="typewriter">Literacy Facilitator</span><span class="cursor"></span>
+    </div>
+    <p class="hero-sub">Five years spent making systems and classrooms run on trust — from server rooms and CRM pipelines to primary-school libraries and teacher training halls in rural Bangladesh.</p>
+    <div class="hero-cta">
+      <a href="#now" class="btn btn-solid">See current work ↓</a>
+      <a href="#contact" class="btn btn-line">Get in touch</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="line"></div> Scroll</div>
+</header>
+
+<div class="marquee">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<section id="now">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Field Note</div>
+      <h2>Current Post</h2>
+      <p>Since April 2025, on the ground with Room to Read's Bangladesh literacy program — helping young readers get the instruction, materials, and trained teachers they need.</p>
+    </div>
+
+    <div class="now-card reveal">
+      <div class="now-top">
+        <div class="now-title">
+          <h3>Literacy Facilitator</h3>
+          <div class="org">Room to Read Bangladesh — Narail Field Office</div>
+          <div class="meta">April 2025 — Ongoing · Literacy Field Programs</div>
+        </div>
+        <div class="stamp">Active Post</div>
+      </div>
+
+      <div class="duties-grid reveal-stagger">
+        <div class="duty">
+          <div class="idx">01 · Monitoring</div>
+          <h4>School Visits &amp; Observation</h4>
+          <p>Regular visits to government primary schools to observe literacy instruction and library sessions in progress.</p>
+        </div>
+        <div class="duty">
+          <div class="idx">02 · Training</div>
+          <h4>Teacher Training &amp; Coaching</h4>
+          <p>Facilitating Training-of-Trainers and Master Trainer workshops for Grade 1–3 Bangla reading skill development, plus lead coaching support for head teachers.</p>
+        </div>
+        <div class="duty">
+          <div class="idx">03 · Libraries</div>
+          <h4>Library Program Facilitation</h4>
+          <p>Setting up and sustaining classroom and school library routines so students build independent reading habits.</p>
+        </div>
+        <div class="duty">
+          <div class="idx">04 · Data</div>
+          <h4>Student Progress Tracking</h4>
+          <p>Recording reading assessment data and analyzing pre-/post-test results to measure the impact of each training batch.</p>
+        </div>
+        <div class="duty">
+          <div class="idx">05 · Logistics</div>
+          <h4>Workbook &amp; Material Distribution</h4>
+          <p>Coordinating delivery of reading materials and workbooks across partner schools, with full challan documentation.</p>
+        </div>
+        <div class="duty">
+          <div class="idx">06 · Documentation</div>
+          <h4>Case Study Writing</h4>
+          <p>Producing structured student and teacher case studies following Room to Read's Story Collection templates.</p>
+        </div>
+        <div class="duty">
+          <div class="idx">07 · Liaison</div>
+          <h4>Stakeholder Communication</h4>
+          <p>Formal Bangla and English correspondence with headteachers, the Upazila Education Office, and internal colleagues.</p>
+        </div>
+        <div class="duty">
+          <div class="idx">08 · Reporting</div>
+          <h4>Field Reporting</h4>
+          <p>Writing field visit reports covering coaching initiatives, program milestones, and training outcomes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="journey">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The Long Version</div>
+      <h2>Journey So Far</h2>
+      <p>A working history that moves between administration, marketing, systems, and now — literacy in the field.</p>
+    </div>
+
+    <div class="timeline reveal-stagger">
+      <div class="t-item current">
+        <div class="t-date">Apr 2025 — Ongoing</div>
+        <h3>Literacy Facilitator</h3>
+        <div class="t-org">Room to Read Bangladesh, Narail</div>
+        <div class="t-desc">Leading field-level literacy program delivery — school visits, teacher training, library facilitation, and student tracking across the Narail Sadar upazila.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">Jan 2022 — Early 2025</div>
+        <h3>Head of Administrator &amp; IT</h3>
+        <div class="t-org">Active Care Education LTD, Dartford, London</div>
+        <div class="t-desc">Led IT and administrative operations — student records, data security protocols, telecommunications systems, and staff technical training.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">Feb 2021 — Aug 2021</div>
+        <h3>Project Coordinator</h3>
+        <div class="t-org">Digital Marketing Solution BD, Dhaka</div>
+        <div class="t-desc">Divisional coordinator for IT-based work, including website development and e-commerce site maintenance.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">Mar 2020 — Nov 2020</div>
+        <h3>Marketing Manager</h3>
+        <div class="t-org">Hotel Chain, Dhaka</div>
+        <div class="t-desc">Managed online marketing and administrative call operations for the property group.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills" class="ruled" style="background:var(--paper-2);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Toolkit</div>
+      <h2>Systems &amp; Skills</h2>
+      <p>Two skill sets, one working style — precise, documented, and built to hold up under real use.</p>
+    </div>
+
+    <div class="skills-cols">
+      <div class="skill-group reveal">
+        <h3>Technical</h3>
+        <div id="techSkills"></div>
+      </div>
+      <div class="skill-group reveal">
+        <h3>Professional</h3>
+        <div id="profSkills"></div>
+      </div>
+    </div>
+
+    <div class="skill-group reveal" style="margin-top:44px;">
+      <h3>Field &amp; Literacy Practice</h3>
+      <div class="chip-row">
+        <span class="chip">Teacher Training &amp; Facilitation</span>
+        <span class="chip">Bangla &amp; English Report Writing</span>
+        <span class="chip">Stakeholder &amp; Community Liaison</span>
+        <span class="chip">Student Assessment &amp; Data Tracking</span>
+        <span class="chip">Case Study Documentation</span>
+        <span class="chip">Workbook Logistics</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="edu">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Foundations</div>
+      <h2>Education &amp; Certification</h2>
+    </div>
+    <div class="card-grid reveal-stagger">
+      <div class="card">
+        <div class="yr">2019 – 2023</div>
+        <h4>BSc. Computer Science &amp; Engineering</h4>
+        <div class="org">Daffodil International University, Dhaka</div>
+        <div class="extra">CGPA 3.66 / 4.00</div>
+      </div>
+      <div class="card">
+        <div class="yr">2016 – 2018</div>
+        <h4>Higher School Certificate — Science</h4>
+        <div class="org">Uttara High School and College, Dhaka</div>
+      </div>
+      <div class="card">
+        <div class="yr">2014 – 2016</div>
+        <h4>Secondary School Certificate — Science</h4>
+        <div class="org">Uttara High School and College, Dhaka</div>
+      </div>
+      <div class="card">
+        <div class="yr">2018</div>
+        <h4>IELTS — 7.0 / 9 Band</h4>
+        <div class="org">Issued by British Council</div>
+      </div>
+      <div class="card">
+        <div class="yr">Languages</div>
+        <h4>Bangla &amp; English</h4>
+        <div class="org">Fluent — professional working proficiency in both</div>
+        <div class="extra">+ Basic Spanish</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="achievements">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Recognition</div>
+      <h2>Achievements</h2>
+    </div>
+    <div class="card-grid reveal-stagger">
+      <div class="badge-card"><div class="badge-ribbon">★</div><div><h4>Best Presenter</h4><p>Battle of Mind 2.0 — Presentation Competition</p></div></div>
+      <div class="badge-card"><div class="badge-ribbon">1</div><div><h4>Winner</h4><p>Social Business Creation, University of Montreal, 2021</p></div></div>
+      <div class="badge-card"><div class="badge-ribbon">1</div><div><h4>Winner</h4><p>DIU-Khudeghor Android App Development Contest</p></div></div>
+      <div class="badge-card"><div class="badge-ribbon">1</div><div><h4>Winner</h4><p>Digital Marketing Workshop</p></div></div>
+      <div class="badge-card"><div class="badge-ribbon">F</div><div><h4>Finalist</h4><p>Hult Prize 2020 — Regional Division</p></div></div>
+      <div class="badge-card"><div class="badge-ribbon">F</div><div><h4>Finalist</h4><p>Hult Prize 2019 — Intra-University DIU, SBSF Case Competition</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects" style="background:var(--paper-2);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Built Things</div>
+      <h2>Selected Projects</h2>
+    </div>
+    <div class="proj-grid reveal-stagger">
+      <div class="proj-card">
+        <span class="yr-tag">2022</span>
+        <div class="tool">Python</div>
+        <h4>Tai Naki</h4>
+        <p>A browser extension for on-stream fake-news flag detection.</p>
+      </div>
+      <div class="proj-card">
+        <span class="yr-tag">2022</span>
+        <div class="tool">Java · Flutter</div>
+        <h4>Metro Pai</h4>
+        <p>A simple travel guideline app built with Google Maps integration.</p>
+      </div>
+      <div class="proj-card">
+        <span class="yr-tag">2020</span>
+        <div class="tool">Java Swing</div>
+        <h4>Class Management Tool</h4>
+        <p>A realtime-database-backed tool for managing class sections.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="eyebrow" style="color:var(--gold);">Let's Talk</div>
+    <h2 style="margin-top:16px;">Reach out, <em>anytime.</em></h2>
+    <p class="lead">Open to conversations on literacy program work, education technology, or systems &amp; automation projects.</p>
+    <div class="contact-links">
+      <a href="mailto:ahsanhabibnobel@gmail.com">✉ ahsanhabibnobel@gmail.com</a>
+      <a href="tel:+88018553-33547">☎ +88 0 18553-33547</a>
+      <a href="https://linkedin.com/in/amhsanhabibnobel" target="_blank" rel="noopener">in/ amhsanhabibnobel</a>
+      <a href="https://twitter.com/ahsan_h_nobel" target="_blank" rel="noopener">@ ahsan_h_nobel</a>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Ahsan Habib Nobel</span>
+      <span>Narail, Bangladesh</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---------- Typewriter rotating roles ----------
+  const roles = ["Literacy Facilitator", "IT & Systems Specialist", "Teacher Trainer", "Builder of Small Tools"];
+  const tw = document.getElementById('typewriter');
+  let ri = 0, ci = 0, deleting = false;
+  function tick(){
+    const full = roles[ri];
+    if(!deleting){
+      ci++;
+      tw.textContent = full.slice(0, ci);
+      if(ci === full.length){ deleting = true; setTimeout(tick, 1400); return; }
+    } else {
+      ci--;
+      tw.textContent = full.slice(0, ci);
+      if(ci === 0){ deleting = false; ri = (ri+1) % roles.length; }
+    }
+    setTimeout(tick, deleting ? 35 : 65);
+  }
+  setTimeout(tick, 900);
+
+  // ---------- Marquee content ----------
+  const words = ["LITERACY", "TEACHER TRAINING", "PYTHON", "SYSTEMS", "ANDROID", "DATA TRACKING", "ERP", "CRM", "CLOUD API", "BANGLA", "ENGLISH", "LINUX"];
+  const track = document.getElementById('marqueeTrack');
+  const seq = words.map(w => `<span class="dot">${w}</span>`).join('');
+  track.innerHTML = seq + seq;
+
+  // ---------- Skill bars ----------
+  const tech = [
+    ["System Maintenance & Monitoring",100],["Database & Info Management",100],["Cloud API",100],["ERP",100],
+    ["Python",90],["Linux",90],["Windows Server",90],["Website Management",90],
+    ["Microprocessor Development",80],["C",80],["Super Computer Architecture",75]
+  ];
+  const prof = [
+    ["Microsoft 365",100],["G-Suite",100],["Human Resource Management",100],["CRM",100],["Leadership & Teamwork",100],
+    ["Analytical & Problem Solving",90],["Content Writing",80]
+  ];
+  function renderSkills(list, containerId, cls){
+    const el = document.getElementById(containerId);
+    el.innerHTML = list.map(([label,pct]) => `
+      <div class="skill-row">
+        <div class="lbl"><span>${label}</span><span class="pct">${pct}%</span></div>
+        <div class="bar-track"><div class="bar-fill ${cls}" data-pct="${pct}"></div></div>
+      </div>`).join('');
+  }
+  renderSkills(tech, 'techSkills', 'tech');
+  renderSkills(prof, 'profSkills', 'prof');
+
+  // ---------- IntersectionObserver reveals ----------
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        if(entry.target.id === 'techSkills' || entry.target.id === 'profSkills'){}
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.18 });
+
+  document.querySelectorAll('.reveal, .reveal-stagger, .stamp').forEach(el => io.observe(el));
+
+  const barIO = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.querySelectorAll('.bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.pct + '%';
+        });
+        barIO.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  barIO.observe(document.getElementById('techSkills'));
+  barIO.observe(document.getElementById('profSkills'));
+</script>
+
+</body>
+</html>
