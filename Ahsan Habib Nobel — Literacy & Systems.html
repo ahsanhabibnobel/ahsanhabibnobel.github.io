@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Ahsan Habib Nobel — The Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind+Siliguri:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky1:#6fd3ff;--sky2:#e8fbff;--field1:#7cc75f;--field2:#63b34e;--field3:#93d96e;
+  --ink:#13233f;--muted:#4c5d78;--paper:#fffdf4;--paper2:#ffffff;--line:#13233f;
+  --red:#e63946;--yellow:#ffd23f;--green:#0b8a4b;--blue:#1479c9;--asphalt:#2c313a;
+  --shadow:8px 8px 0 rgba(19,35,63,.9);
+  --disp:"Anton",Impact,sans-serif;--sans:"Hind Siliguri",system-ui,sans-serif;--mono:"Space Mono",monospace;
+}
+body.night{
+  --sky1:#071633;--sky2:#12305e;--field1:#0d3b2a;--field2:#0a2f22;--field3:#11452f;
+  --ink:#f2f6ff;--muted:#b9c7e2;--paper:#16233f;--paper2:#1b2c4e;--line:#dbe7ff;
+  --asphalt:#171c26;--shadow:8px 8px 0 rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:auto;overflow-x:clip}
+body{background:var(--sky2);color:var(--ink);font-family:var(--sans);overflow-x:clip;transition:background .7s,color .7s;
+  padding-bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+::selection{background:var(--yellow);color:#13233f}
+a{color:inherit}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+a,button{min-height:40px}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s;
+  background-image:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 34% 9%,#fff 50%,transparent 51%),
+  radial-gradient(2.2px 2.2px at 58% 22%,#ffeeb0 50%,transparent 51%),radial-gradient(1.5px 1.5px at 76% 12%,#fff 50%,transparent 51%),
+  radial-gradient(2px 2px at 90% 30%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 22% 38%,#fff 50%,transparent 51%),
+  radial-gradient(1.8px 1.8px at 66% 44%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 45% 30%,#ffeeb0 50%,transparent 51%)}
+body.night #stars{opacity:1}
+
+/* ---------- world / road ---------- */
+#world{position:relative;overflow:clip;z-index:1}
+#world::before{content:"";position:absolute;inset:0;z-index:0;transition:opacity .7s;
+  background:
+    linear-gradient(to bottom,var(--sky1) 0,var(--sky2) 640px,rgba(0,0,0,0) 641px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 2px,transparent 2px 52px),
+    repeating-linear-gradient(to bottom,var(--field1) 0 430px,var(--field2) 430px 860px,var(--field3) 860px 1290px)}
+#roadSvg{position:absolute;inset:0;z-index:1;pointer-events:none}
+#scenery{position:absolute;inset:0;z-index:1;pointer-events:none}
+main,footer{position:relative;z-index:2}
+.wrap{max-width:1260px;margin:0 auto;padding:0 clamp(20px,4.5vw,54px)}
+.sun{position:absolute;top:84px;right:6vw;width:118px;height:118px;border-radius:50%;z-index:1;pointer-events:none;
+  background:radial-gradient(circle,#fff6c9 0 34%,var(--yellow) 36% 58%,rgba(255,210,63,.35) 62%,transparent 72%);
+  animation:sunspin 26s linear infinite;transition:opacity .7s}
+body.night .sun{opacity:.12}
+@keyframes sunspin{to{transform:rotate(360deg)}}
+.cloud{position:absolute;z-index:1;pointer-events:none;width:170px;height:46px;border-radius:99px;background:rgba(255,255,255,.92);
+  box-shadow:34px -18px 0 -6px rgba(255,255,255,.92),72px 2px 0 -12px rgba(255,255,255,.85);animation:drift 34s ease-in-out infinite alternate;transition:opacity .7s}
+body.night .cloud{opacity:.18}
+.cloud.c1{top:120px;left:4vw}.cloud.c2{top:230px;right:14vw;transform:scale(.7);animation-duration:44s}
+.cloud.c3{top:64px;left:38vw;transform:scale(.55);animation-duration:52s}
+@keyframes drift{to{margin-left:90px}}
+.bird{position:absolute;z-index:1;font-family:var(--mono);color:rgba(19,35,63,.55);pointer-events:none;animation:fly 18s linear infinite}
+body.night .bird{opacity:0}
+@keyframes fly{from{transform:translate(-8vw,0)}to{transform:translate(108vw,-70px)}}
+
+/* ---------- the car ---------- */
+#car{position:absolute;top:0;left:0;z-index:6;width:86px;height:150px;pointer-events:none;will-change:transform;
+  filter:drop-shadow(0 16px 14px rgba(0,0,0,.35))}
+#car .beams{position:absolute;left:50%;bottom:96%;width:230px;height:300px;transform:translateX(-50%);
+  background:linear-gradient(to top,rgba(255,240,170,.75),rgba(255,240,170,0) 78%);
+  clip-path:polygon(38% 100%,62% 100%,100% 0,0 0);filter:blur(7px);opacity:0;transition:opacity .5s}
+body.night #car .beams{opacity:.9}
+#car svg{width:100%;height:100%;display:block;overflow:visible}
+#car .wheel{transform-origin:center;transform-box:fill-box}
+#honkBubble{position:absolute;left:-52px;top:104px;background:#fff;color:#13233f;border:2.5px solid #13233f;border-radius:14px;
+  font-family:var(--disp);font-size:19px;padding:4px 12px;white-space:nowrap;opacity:0;transform:rotate(186deg) scale(.5);transition:.22s cubic-bezier(.2,1.8,.3,1)}
+#honkBubble.show{opacity:1;transform:rotate(176deg) scale(1)}
+.puff{position:absolute;z-index:5;width:22px;height:22px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%)}
+@media(max-width:760px){#car{width:52px;height:92px}#car .beams{width:150px;height:200px}}
+
+/* ---------- loader: ignition ---------- */
+#loader{position:fixed;inset:0;z-index:200;background:#101827;color:#fff;display:grid;place-items:center;transition:transform .65s cubic-bezier(.8,0,.2,1)}
+#loader.done{transform:translateY(-101%)}
+#loader .inner{text-align:center}
+#loader .key{font-size:44px;font-weight:700;width:92px;height:92px;margin:0 auto;display:grid;place-items:center;border:4px solid #ffd23f;border-radius:50%;color:#ffd23f;background:#1b2c4e;display:inline-block;animation:keyturn .55s ease-in-out infinite alternate}
+@keyframes keyturn{from{transform:rotate(-24deg)}to{transform:rotate(38deg)}}
+#loader .big{font-family:var(--disp);font-size:clamp(27px,7.5vw,58px);max-width:94vw;margin-left:auto;margin-right:auto;line-height:1.08;letter-spacing:.04em;text-transform:uppercase;margin-top:10px}
+#loader .big b{color:var(--yellow)}
+#loader .small{font-family:var(--mono);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#9fb4d8;margin-top:10px}
+
+/* ---------- nav: destination signs ---------- */
+header{position:fixed;top:12px;left:0;right:0;z-index:40;pointer-events:none}
+.navsign{max-width:1260px;margin:0 auto;width:calc(100% - 24px);display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--green);color:#fff;border:3px solid #fff;outline:2.5px solid var(--line);border-radius:16px;
+  padding:7px 10px 7px 18px;box-shadow:0 10px 26px rgba(0,0,0,.28);pointer-events:auto}
+.logo{font-family:var(--disp);font-size:19px;letter-spacing:.05em;text-decoration:none;white-space:nowrap;text-transform:uppercase}
+.logo b{color:var(--yellow)}
+.navlinks{display:flex;gap:2px}
+.navlinks a{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+  padding:9px 11px;border-radius:9px;display:flex;align-items:center;transition:.25s;color:#dff5e6}
+.navlinks a:hover{background:rgba(255,255,255,.16);color:#fff}
+.navlinks a.active{background:var(--yellow);color:#13233f}
+@media(max-width:900px){.navlinks a:nth-child(2),.navlinks a:nth-child(4),.navlinks a:nth-child(5){display:none}}
+@media(max-width:520px){.logo{font-size:15px}.navlinks a{padding:8px 7px;font-size:10px}.navsign{padding-left:13px}}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;padding:106px 0 176px;position:relative}
+.startflag{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border-radius:10px;
+  font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:10px 16px;transform:rotate(-1.4deg)}
+body.night .startflag{background:var(--yellow);color:#13233f}
+.startflag i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:190px;align-items:start;margin-top:22px}
+.hero-grid>*,.stats>*,.postgrid>*,.bento>*,.skillpanel>*{min-width:0}
+h1{font-family:var(--disp);text-transform:uppercase;line-height:.9;letter-spacing:.01em;font-size:clamp(62px,8.4vw,118px)}
+h1 .line{display:block}
+h1 .l2{color:transparent;-webkit-text-stroke:3px var(--ink)}
+h1 .l3{color:var(--red);text-shadow:5px 5px 0 var(--yellow)}
+.js h1 .line{animation:signdrop .9s cubic-bezier(.2,1.5,.3,1) both}
+.js h1 .l2{animation-delay:.14s}.js h1 .l3{animation-delay:.28s}
+@keyframes signdrop{from{opacity:0;transform:translateY(-56px) rotate(-2.5deg)}}
+.roleflip{height:1.65em;overflow:hidden;font-family:var(--mono);font-weight:700;font-size:clamp(13.5px,2vw,18px);
+  letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-top:20px}
+body.night .roleflip{color:var(--yellow)}
+.roleflip .stack{display:flex;flex-direction:column;transition:transform .6s cubic-bezier(.7,0,.2,1)}
+.roleflip span{height:1.65em;display:flex;align-items:center}
+.lede{max-width:520px;margin-top:14px;font-size:clamp(16.5px,2vw,19.5px);line-height:1.65;color:var(--muted);font-weight:500}
+.lede b{color:var(--ink)}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px}
+.btn{font-family:var(--mono);font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;
+  padding:17px 28px;border-radius:14px;border:2.5px solid var(--line);display:inline-flex;align-items:center;gap:10px;
+  transition:transform .2s,box-shadow .2s;box-shadow:5px 5px 0 rgba(19,35,63,.9)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 rgba(19,35,63,.9)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(19,35,63,.9)}
+.btn.solid{background:var(--red);color:#fff}
+.btn.ghost{background:var(--paper)}
+.drivehint{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper);background:var(--ink);border:2.5px solid var(--line);border-radius:16px;padding:16px 20px;line-height:2.05;box-shadow:var(--shadow)}
+.drivehint b{color:var(--ink);background:var(--yellow);padding:2px 8px;border-radius:6px;color:#13233f}
+.hero-side{display:flex;flex-direction:column;gap:16px;padding-top:14px}
+.signcard{background:var(--paper);border:2.5px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow)}
+.signcard .lab{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.signcard .val{font-family:var(--disp);font-size:clamp(26px,3.4vw,40px);text-transform:uppercase;line-height:1.05;margin-top:7px}
+.signcard .val .hl{color:var(--red)}
+.signcard p{color:var(--muted);line-height:1.6;margin-top:8px;font-weight:500}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 190px;margin-top:52px}
+.stat{background:var(--paper);border:2.5px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow);
+  transition:transform .3s cubic-bezier(.2,1.6,.3,1)}
+.stat:hover{transform:translateY(-6px) rotate(-1deg)}
+.stat .num{font-family:var(--disp);font-size:clamp(40px,5vw,62px);line-height:1}
+.stat .num sup{color:var(--red);font-size:.55em}
+.stat .lab{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:8px;line-height:1.6}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .stats{gap:14px}
+  .hero-side{max-width:520px}
+}
+@media(max-width:760px){
+  .wrap{padding-left:86px;padding-right:16px}
+  .hero{padding-top:104px}
+  h1{font-size:clamp(52px,15vw,76px)}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat{padding:16px}.stat .num{font-size:36px}
+  .sun{width:78px;height:78px;top:76px}
+}
+@media(max-width:460px){.stats{grid-template-columns:1fr}}
+
+/* ---------- ticker gantry ---------- */
+.gantry{background:var(--ink);color:var(--paper);overflow:hidden;padding:13px 0;position:relative;z-index:3;
+  border-top:3px solid var(--yellow);border-bottom:3px solid var(--yellow);transform:rotate(-.6deg) scale(1.02)}
+body.night .gantry{background:#0b1526;color:#fff}
+.gantry .track{display:flex;width:max-content;animation:scroll 26s linear infinite}
+.gantry.rev .track{animation-direction:reverse}
+.gantry span{font-family:var(--disp);text-transform:uppercase;font-size:clamp(20px,3vw,32px);padding:0 18px;white-space:nowrap;letter-spacing:.03em}
+.gantry span.o{color:transparent;-webkit-text-stroke:1.4px var(--paper)}
+.gantry b{color:var(--yellow);align-self:center}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ---------- sections / stops ---------- */
+section{padding:clamp(80px,11vw,132px) 0;position:relative}
+.stophead{text-align:center;position:relative;z-index:3}
+.milestone{display:inline-block;background:var(--green);color:#fff;border:3px solid #fff;outline:2.5px solid var(--line);
+  border-radius:12px;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+  padding:9px 18px;transform:rotate(-1.2deg);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+h2{font-family:var(--disp);text-transform:uppercase;line-height:.94;font-size:clamp(44px,7.6vw,92px);margin-top:20px;letter-spacing:.01em}
+h2 .hl{color:var(--red);text-shadow:4px 4px 0 var(--yellow)}
+h2 .o{color:transparent;-webkit-text-stroke:2.6px var(--ink)}
+h2 .gr{color:var(--green)}body.night h2 .gr{color:#3dff9e}
+.sub{max-width:560px;margin:18px auto 0;font-size:16.5px;line-height:1.65;color:var(--ink);font-weight:600;
+  background:var(--paper);border:2.5px solid var(--line);border-radius:16px;padding:16px 22px;box-shadow:var(--shadow)}
+.js .reveal{opacity:0;transform:translateY(44px) rotate(.6deg);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.js .reveal.from-l{transform:translateX(-34px) rotate(-1.4deg)}
+.js .reveal.from-r{transform:translateX(34px) rotate(1.4deg)}
+.js .reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.07s!important}.d2{transition-delay:.14s!important}.d3{transition-delay:.21s!important}
+
+/* current post */
+.postgrid{display:grid;grid-template-columns:1fr 1fr;gap:190px;margin-top:56px;align-items:start}
+@media(max-width:900px){.postgrid{grid-template-columns:1fr;gap:22px}}
+.building{background:var(--paper);border:2.5px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.building .roof{background:var(--red);color:#fff;padding:16px 24px;font-family:var(--mono);font-weight:700;font-size:12px;
+  letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.building .roof i{width:9px;height:9px;border-radius:50%;background:#fff;animation:blink 1.3s infinite;flex:none}
+.building .body{padding:26px 26px 30px}
+.building h3{font-family:var(--disp);font-size:clamp(32px,4.4vw,50px);line-height:1.02;text-transform:uppercase}
+.building .org{font-family:var(--mono);font-weight:700;color:var(--green);margin-top:13px;font-size:14px}
+body.night .building .org{color:#3dff9e}
+.building .when{color:var(--muted);margin-top:6px;font-weight:600}
+.building .bangla{font-size:44px;font-weight:700;color:var(--red);margin-top:18px;line-height:1.2}
+.itinerary{background:var(--paper);border:2.5px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:8px 24px}
+.itinerary .head{font-family:var(--mono);font-weight:700;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);padding:18px 0 6px}
+.duty{border-top:2px dashed rgba(120,135,160,.45)}
+.duty:first-of-type{border-top:none}
+.duty-head{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:16px 2px}
+.duty-head .n{font-family:var(--mono);font-weight:700;font-size:12px;background:var(--yellow);color:#13233f;
+  border:2px solid var(--line);border-radius:8px;padding:3px 8px;flex:none}
+.duty-head .t{font-weight:700;font-size:17.5px;flex:1;line-height:1.3}
+.duty-head .tag{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.duty-head .plus{flex:none;width:34px;height:34px;border:2.5px solid var(--line);border-radius:50%;display:grid;place-items:center;
+  font-size:19px;font-weight:700;transition:.4s cubic-bezier(.2,1.6,.3,1);background:var(--paper2)}
+.duty.open .plus{transform:rotate(135deg);background:var(--red);color:#fff}
+.duty-body{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.7,0,.2,1)}
+.duty-body p{padding:0 2px 20px 52px;color:var(--muted);line-height:1.65;font-weight:500}
+@media(max-width:640px){.duty-head .tag{display:none}.duty-body p{padding-left:2px}}
+
+/* journey towns */
+.towns{margin-top:60px;display:flex;flex-direction:column;gap:34px}
+.town{width:calc(50% - 98px);background:var(--paper);border:2.5px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+  padding:28px 30px 32px;position:relative;transition:transform .35s cubic-bezier(.2,1.6,.3,1)}
+.town:hover{transform:translateY(-6px) rotate(-.7deg)}
+.town:nth-child(even){margin-left:auto}
+.town .townsign{position:absolute;top:-19px;left:22px;background:var(--blue);color:#fff;border:2.5px solid var(--line);
+  border-radius:10px;font-family:var(--disp);text-transform:uppercase;font-size:19px;letter-spacing:.06em;padding:5px 16px;transform:rotate(-2deg)}
+.town:nth-child(even) .townsign{left:auto;right:22px;transform:rotate(2deg);background:var(--red)}
+.town .date{font-family:var(--mono);font-weight:700;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:12px}
+.town h3{font-family:var(--disp);text-transform:uppercase;font-size:clamp(27px,3.6vw,40px);line-height:1.04;margin:9px 0 7px}
+.town .where{font-weight:700}
+.town p.desc{color:var(--muted);line-height:1.65;margin-top:10px;font-weight:500}
+.town .km{position:absolute;bottom:16px;right:20px;font-family:var(--mono);font-weight:700;font-size:11px;color:var(--muted);letter-spacing:.14em}
+@media(max-width:900px){.town{width:100%}}
+
+/* skills garage */
+.tabs{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:48px;position:relative;z-index:3}
+.tabs button{font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  padding:14px 24px;border-radius:13px;border:2.5px solid var(--line);background:var(--paper);box-shadow:4px 4px 0 rgba(19,35,63,.9);
+  transition:.22s}
+.tabs button:hover{transform:translateY(-3px) rotate(-1deg)}
+.tabs button.on{background:var(--yellow);color:#13233f;transform:rotate(-1.4deg) scale(1.05)}
+.skillpanel{margin-top:36px;display:none}
+.skillpanel.on{display:grid;grid-template-columns:1fr 1fr;gap:16px 190px;animation:panelIn .55s cubic-bezier(.16,1,.3,1)}
+@keyframes panelIn{from{opacity:0;transform:translateY(26px)}}
+@media(max-width:900px){.skillpanel.on{grid-template-columns:1fr;gap:14px}}
+.skill{background:var(--paper);border:2.5px solid var(--line);border-radius:16px;padding:18px 22px;box-shadow:6px 6px 0 rgba(19,35,63,.85)}
+.skill .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-weight:700;font-size:16.5px}
+.skill .pct{font-family:var(--mono);font-weight:700;color:var(--red)}
+.fuel{height:16px;border:2.5px solid var(--line);border-radius:99px;margin-top:12px;overflow:hidden;background:var(--paper2);position:relative}
+.fuel i{display:block;height:100%;width:0;border-radius:99px;
+  background:repeating-linear-gradient(-55deg,var(--red) 0 14px,#ff7a59 14px 28px,var(--yellow) 28px 42px);
+  transition:width 1.25s cubic-bezier(.16,1,.3,1)}
+.chips{display:flex;flex-wrap:wrap;gap:13px;justify-content:center;max-width:820px;margin:6px auto 0}
+.chip{font-family:var(--mono);font-weight:700;font-size:13px;padding:15px 22px;border:2.5px solid var(--line);
+  border-radius:99px;background:var(--paper);box-shadow:4px 4px 0 rgba(19,35,63,.9);cursor:default;transition:.35s cubic-bezier(.2,1.6,.3,1)}
+.chip:hover{background:var(--green);color:#fff;transform:translateY(-5px) rotate(-2deg) scale(1.05)}
+
+/* cards */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:20px 190px;margin-top:56px}
+@media(max-width:900px){.bento{grid-template-columns:1fr;gap:18px}}
+.card{background:var(--paper);border:2.5px solid var(--line);border-radius:20px;padding:28px 30px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,1.6,.3,1)}
+.card:hover{transform:translateY(-7px) rotate(-.8deg)}
+.card .yr{font-family:var(--mono);font-weight:700;font-size:11.5px;letter-spacing:.16em;color:var(--red);text-transform:uppercase}
+.card h4{font-family:var(--disp);text-transform:uppercase;font-size:25px;line-height:1.14;margin:12px 0 9px;letter-spacing:.02em}
+.card p{color:var(--muted);font-size:15.5px;line-height:1.6;font-weight:500}
+.card .extra{display:inline-block;font-family:var(--mono);font-weight:700;font-size:13px;margin-top:16px;
+  background:var(--yellow);color:#13233f;border:2px solid var(--line);border-radius:9px;padding:4px 12px}
+.medal{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:var(--disp);font-size:24px;
+  color:#13233f;background:conic-gradient(from 210deg,var(--yellow),#ffb02e,#fff3b0,var(--yellow));
+  border:2.5px solid var(--line);box-shadow:4px 4px 0 rgba(19,35,63,.85);transition:transform .7s cubic-bezier(.2,1.8,.3,1)}
+.card:hover .medal{transform:rotateY(360deg) scale(1.15)}
+.award{display:flex;gap:19px;align-items:flex-start}
+.award h4{margin-top:2px}
+.proj{min-height:270px;display:flex;flex-direction:column}
+.proj .ghost{position:absolute;right:14px;bottom:-16px;font-weight:700;font-size:104px;line-height:1.25;
+  color:transparent;-webkit-text-stroke:2px rgba(120,135,160,.4);pointer-events:none;transition:.5s}
+.proj:hover .ghost{color:var(--red);-webkit-text-stroke:2px transparent;transform:translateY(-10px) rotate(-4deg)}
+.proj .tech{font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue)}
+body.night .proj .tech{color:#6fd3ff}
+.proj .yr{position:absolute;top:28px;right:30px;color:var(--muted)}
+.proj h4{font-size:clamp(34px,4vw,46px);margin-top:auto;padding-top:52px}
+.proj .arrow{margin-top:20px;width:50px;height:50px;border:2.5px solid var(--line);border-radius:50%;display:grid;place-items:center;
+  font-size:20px;font-weight:700;background:var(--paper2);transition:.45s cubic-bezier(.2,1.6,.3,1)}
+.proj:hover .arrow{background:var(--red);color:#fff;transform:rotate(-45deg) scale(1.12)}
+
+/* contact destination */
+.contact .destboard{max-width:820px;margin:0 auto;background:var(--paper);border:3px solid var(--line);border-radius:26px;
+  box-shadow:12px 12px 0 rgba(19,35,63,.9);padding:clamp(34px,5vw,58px) clamp(22px,5vw,56px);text-align:center;position:relative;z-index:3}
+.contact h2{font-size:clamp(48px,9vw,104px)}
+.contacts{display:flex;flex-wrap:wrap;gap:13px;justify-content:center;margin-top:38px}
+.contacts a{font-family:var(--mono);font-weight:700;font-size:13.5px;text-decoration:none;border:2.5px solid var(--line);
+  border-radius:14px;padding:16px 24px;display:inline-flex;align-items:center;background:var(--paper2);
+  box-shadow:5px 5px 0 rgba(19,35,63,.9);transition:.22s}
+.contacts a:hover{background:var(--yellow);color:#13233f;transform:translate(-2px,-3px) rotate(-1deg);box-shadow:8px 8px 0 rgba(19,35,63,.9)}
+footer{border-top:3px dashed rgba(255,255,255,.65);margin-top:30px}
+.foot{padding:26px 0 34px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-family:var(--mono);font-weight:700;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#fff;
+  text-shadow:0 1px 8px rgba(0,0,0,.35)}
+@media(max-width:760px){.foot{padding-left:0}}
+
+/* roadside scenery */
+.tree{position:absolute;width:56px;height:76px;transform:translate(-50%,-50%)}
+.km-sign{position:absolute;transform:translate(-50%,-50%) rotate(-3deg);background:var(--green);color:#fff;
+  border:2.5px solid #fff;outline:2px solid var(--line);border-radius:9px;font-family:var(--mono);font-weight:700;
+  font-size:11px;padding:5px 10px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.pond{position:absolute;width:96px;height:44px;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse at 38% 34%,#bdeaff,#4db8e8 62%,#2b8fc4);border:3px solid rgba(255,255,255,.75)}
+body.night .pond{background:radial-gradient(ellipse at 38% 34%,#2a5d8f,#173f63 65%,#0f2c47)}
+
+/* ---------- dashboard HUD ---------- */
+#dash{position:fixed;left:50%;transform:translateX(-50%);z-index:50;width:min(1020px,calc(100% - 20px));
+  bottom:max(12px,var(--bottom-padding,0px));padding-bottom:env(safe-area-inset-bottom,0px);
+  background:linear-gradient(180deg,#232c3d,#121927);color:#fff;border:3px solid #0a0f18;border-radius:26px;
+  box-shadow:0 24px 50px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.16);
+  display:grid;grid-template-columns:118px 1fr 224px;align-items:center;gap:8px;padding:9px 16px}
+#wheelWrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+#wheel{width:74px;height:74px;cursor:grab;touch-action:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+#wheel:active{cursor:grabbing}
+#wheelWrap .lab{font-family:var(--mono);font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#8fa5c9}
+#cluster{text-align:center;min-width:0}
+#speedo{width:126px;height:66px;margin:0 auto;display:block}
+#needle{transform-origin:85px 82px;transform-box:view-box;transition:none}
+#dashRead{display:flex;justify-content:center;gap:18px;flex-wrap:nowrap;white-space:nowrap;font-family:var(--mono);font-size:12px;margin-top:1px}
+#dashRead b{color:var(--yellow);font-size:15px}
+#dashRead .gear{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--red);
+  color:#fff;font-weight:700;font-size:14px;vertical-align:-7px;margin-left:5px}
+#nextStop{grid-column:2;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9fe8bb;margin-top:-4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nextStop b{color:#fff}
+.indicators{display:flex;justify-content:center;gap:26px;height:15px}
+.ind{font-size:16px;color:#3d4c66;transition:color .15s}
+.ind.on{color:#3dff9e;text-shadow:0 0 12px #3dff9e}
+#pedals{display:flex;align-items:flex-end;justify-content:flex-end;gap:9px}
+.pedal{white-space:nowrap;border-radius:13px;border:2.5px solid #0a0f18;font-family:var(--mono);font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:#fff;box-shadow:0 6px 0 #0a0f18;transition:transform .08s,box-shadow .08s;touch-action:none;user-select:none;-webkit-user-select:none}
+.pedal.pressed,.pedal:active{transform:translateY(5px);box-shadow:0 1px 0 #0a0f18}
+#gasBtn{background:linear-gradient(180deg,#17b169,#0b8a4b);width:72px;height:78px;font-size:14px}
+#brakeBtn{background:linear-gradient(180deg,#f0524f,#c1272d);width:64px;height:66px;font-size:11.5px}
+#revBtn{background:linear-gradient(180deg,#3d5a80,#2b4262);width:52px;height:52px;font-size:10.5px}
+#dashBtns{display:flex;flex-direction:column;gap:8px}
+.dbtn{width:48px;height:40px;border-radius:11px;background:#2b3850;border:2px solid #0a0f18;color:#fff;font-size:18px;
+  display:grid;place-items:center;transition:.2s;box-shadow:0 4px 0 #0a0f18}
+.dbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0a0f18}
+.dbtn.on{background:var(--yellow);color:#13233f}
+@media(max-width:760px){
+  #dash{grid-template-columns:66px 1fr 178px;padding:8px 9px;border-radius:20px;gap:3px}
+  #wheel{width:50px;height:50px}
+  #wheelWrap .lab{display:none}
+  #speedo{width:96px;height:52px}
+  #nextStop{grid-column:1/-1;font-size:10px;margin-top:2px}
+  .odoWrap{display:none}
+  .drivehint{display:none}
+  .hero{padding-bottom:150px}
+  #needle{transform-origin:85px 82px}
+  #dashRead{gap:7px;font-size:9.5px;flex-wrap:nowrap}
+  #nextStop{font-size:9px;letter-spacing:.06em}
+  #gasBtn{width:54px;height:58px;font-size:12px}
+  #brakeBtn{width:52px;height:52px;font-size:10px}
+  #revBtn{display:none}
+  .dbtn{width:36px;height:32px;font-size:14px}
+  body{padding-bottom:calc(138px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+#toast{position:fixed;top:84px;left:50%;transform:translate(-50%,-24px) rotate(-1.5deg);z-index:45;opacity:0;pointer-events:none;
+  background:var(--yellow);color:#13233f;border:3px solid #13233f;border-radius:14px;font-family:var(--disp);
+  text-transform:uppercase;font-size:clamp(17px,3vw,24px);letter-spacing:.04em;padding:10px 24px;
+  box-shadow:6px 6px 0 rgba(19,35,63,.9);transition:.4s cubic-bezier(.2,1.6,.3,1);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0) rotate(-1.5deg)}
+#speedlines{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(to bottom,transparent 0 64px,rgba(255,255,255,.5) 64px 67px,transparent 67px 150px);
+  -webkit-mask-image:linear-gradient(90deg,#000,transparent 16%,transparent 84%,#000);
+  mask-image:linear-gradient(90deg,#000,transparent 16%,transparent 84%,#000)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .js .reveal{opacity:1;transform:none}.js h1 .line{animation:none}
+  #loader{display:none}.cloud,.bird,.sun{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+<div id="loader" aria-hidden="true"><div class="inner">
+  <span class="key">অ</span>
+  <div class="big">Starting <b>Engine…</b></div>
+  <div class="small">Narail · Dhaka · London</div>
+</div></div>
+
+<header>
+  <div class="navsign">
+    <a class="logo" href="#top" data-drive="Start">A.H. <b>Nobel</b></a>
+    <nav class="navlinks" aria-label="Drive to a stop">
+      <a href="#now" data-drive="Field Office">Field Office</a>
+      <a href="#journey" data-drive="Journey">Journey</a>
+      <a href="#skills" data-drive="Garage">Garage</a>
+      <a href="#education" data-drive="School">School</a>
+      <a href="#projects" data-drive="Projects">Projects</a>
+      <a href="#contact" data-drive="Destination">Destination</a>
+    </nav>
+  </div>
+</header>
+
+<div id="toast" aria-live="polite"></div>
+<div id="speedlines" aria-hidden="true"></div>
+
+<div id="world">
+  <svg id="roadSvg" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div id="scenery" aria-hidden="true"></div>
+  <div class="sun" aria-hidden="true"></div>
+  <div class="cloud c1" aria-hidden="true"></div><div class="cloud c2" aria-hidden="true"></div><div class="cloud c3" aria-hidden="true"></div>
+  <span class="bird" style="top:170px" aria-hidden="true">⌒ ⌒ &nbsp;⌒</span>
+
+  <div id="car" aria-hidden="true">
+    <div class="beams"></div>
+    <svg viewBox="0 0 86 150">
+      <g class="wheel" id="wfl"><rect x="2" y="26" width="13" height="30" rx="6" fill="#14181f"/><rect x="6.5" y="29" width="4" height="24" rx="2" fill="#5b6675"/></g>
+      <g class="wheel" id="wfr"><rect x="71" y="26" width="13" height="30" rx="6" fill="#14181f"/><rect x="75.5" y="29" width="4" height="24" rx="2" fill="#5b6675"/></g>
+      <g class="wheel" id="wrl"><rect x="2" y="96" width="13" height="30" rx="6" fill="#14181f"/><rect x="6.5" y="99" width="4" height="24" rx="2" fill="#5b6675"/></g>
+      <g class="wheel" id="wrr"><rect x="71" y="96" width="13" height="30" rx="6" fill="#14181f"/><rect x="75.5" y="99" width="4" height="24" rx="2" fill="#5b6675"/></g>
+      <rect x="11" y="4" width="64" height="142" rx="24" fill="#e63946" stroke="#13233f" stroke-width="3"/>
+      <rect x="11" y="4" width="64" height="142" rx="24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+      <path d="M17 42 Q43 30 69 42 L66 58 L20 58 Z" fill="#bdeaff" stroke="#13233f" stroke-width="2.5"/>
+      <rect x="19" y="60" width="48" height="46" rx="10" fill="#c1272d" stroke="#13233f" stroke-width="2.5"/>
+      <rect x="25" y="66" width="36" height="13" rx="5" fill="#ffd23f" stroke="#13233f" stroke-width="2"/>
+      <text x="43" y="99" text-anchor="middle" transform="rotate(180 43 92)" font-family="'Hind Siliguri',sans-serif" font-weight="700" font-size="17" fill="#fff">পড়ো</text>
+      <path d="M20 110 L66 110 L69 126 Q43 136 17 126 Z" fill="#8fd8f2" stroke="#13233f" stroke-width="2.5"/>
+      <circle cx="22" cy="13" r="6" fill="#fff6c9" stroke="#13233f" stroke-width="2.5"/>
+      <circle cx="64" cy="13" r="6" fill="#fff6c9" stroke="#13233f" stroke-width="2.5"/>
+      <rect x="16" y="138" width="13" height="6" rx="3" fill="#ff5964" stroke="#13233f" stroke-width="2"/>
+      <rect x="57" y="138" width="13" height="6" rx="3" fill="#ff5964" stroke="#13233f" stroke-width="2"/>
+      <rect x="37" y="8" width="12" height="30" rx="5" fill="#ffd23f" opacity=".9"/>
+      <rect x="37" y="112" width="12" height="30" rx="5" fill="#ffd23f" opacity=".9"/>
+    </svg>
+    <span id="honkBubble">পিপ পিপ!</span>
+  </div>
+
+<main id="top">
+  <section class="hero" data-stop="Start — Narail">
+    <div class="wrap">
+      <p class="startflag"><i></i> Start · Narail, Bangladesh</p>
+      <div class="hero-grid">
+        <div>
+          <h1 aria-label="Ahsan Habib Nobel">
+            <span class="line l1">Ahsan</span>
+            <span class="line l2">Habib</span>
+            <span class="line l3">Nobel</span>
+          </h1>
+          <div class="roleflip" aria-label="Literacy Facilitator"><div class="stack" id="rolestack"></div></div>
+          <p class="lede">Five years making systems and classrooms run on <b>trust</b> — from server rooms and CRM pipelines to primary-school libraries and teacher training halls in rural Bangladesh.</p>
+          <div class="cta">
+            <a class="btn solid" href="#now" data-drive="Field Office">▶ Drive to my work</a>
+            <a class="btn ghost" href="#contact" data-drive="Destination">Skip to destination</a>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="signcard reveal from-r"><p class="lab">Current route</p>
+            <p class="val">Narail <span class="hl">→</span> Every<br>Classroom</p>
+            <p>Field office by day, library builder by heart. Local time <b id="clock">—</b> BST.</p></div>
+          <div class="signcard reveal from-r d1"><p class="lab">Cargo on the roof</p>
+            <p class="val">Books · Data ·<br><span class="hl">Trust</span></p>
+            <p>Workbooks, reading assessments and teacher coaching — packed for 17 government primary schools.</p></div>
+          <p class="drivehint">Scroll to drive · hold <b>Gas</b> below · drag the <b>wheel</b> to steer<br>Keys: <b>W</b> gas · <b>S</b> reverse · <b>A / D</b> steer · <b>H</b> horn</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat reveal from-l"><div class="num"><span data-count="5">5</span><sup>+</sup></div><div class="lab">Years across field &amp; systems</div></div>
+        <div class="stat reveal from-r"><div class="num"><span data-count="8">8</span></div><div class="lab">Field duties, one post</div></div>
+        <div class="stat reveal from-l"><div class="num"><span data-count="6">6</span></div><div class="lab">Competition honours</div></div>
+        <div class="stat reveal from-r"><div class="num">7.0</div><div class="lab">IELTS band</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gantry" aria-hidden="true"><div class="track" id="mtrack1"></div></div>
+
+  <section id="now" data-stop="Stop 1 — Field Office">
+    <div class="wrap">
+      <div class="stophead">
+        <span class="milestone reveal">Stop 01 · KM 12 · Field Office</span>
+        <h2 class="reveal">Current <span class="hl">Post</span></h2>
+        <p class="sub reveal">Since April 2025, on the ground with Room to Read's Bangladesh literacy program — helping young readers get the instruction, materials, and trained teachers they need.</p>
+      </div>
+      <div class="postgrid">
+        <article class="building reveal from-l">
+          <div class="roof"><span>● Active Post</span><i></i></div>
+          <div class="body">
+            <h3>Literacy Facilitator</h3>
+            <p class="org">Room to Read Bangladesh — Narail Field Office</p>
+            <p class="when">April 2025 — Ongoing · Literacy Field Programs</p>
+            <p class="bangla">পড়ো · শেখো ·<br>এগিয়ে যাও</p>
+          </div>
+        </article>
+        <div class="itinerary reveal from-r">
+          <p class="head">Route itinerary — tap a duty to open it</p>
+          <div id="duties"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="journey" data-stop="Stop 2 — Journey">
+    <div class="wrap">
+      <div class="stophead">
+        <span class="milestone reveal">Stop 02 · KM 48 · The Long Road</span>
+        <h2 class="reveal">Journey <span class="o">So Far</span></h2>
+        <p class="sub reveal">Administration, marketing, systems — and now literacy in the field. Drive town to town, in the order it happened.</p>
+      </div>
+      <div class="towns">
+        <article class="town reveal from-l"><span class="townsign">Dhaka</span>
+          <p class="date">Mar 2020 — Nov 2020</p><h3>Marketing Manager</h3>
+          <p class="where">Hotel Chain, Dhaka</p>
+          <p class="desc">Managed online marketing and administrative call operations for the property group.</p>
+          <span class="km">KM 48</span></article>
+        <article class="town reveal from-r"><span class="townsign">Dhaka</span>
+          <p class="date">Feb 2021 — Aug 2021</p><h3>Project Coordinator</h3>
+          <p class="where">Digital Marketing Solution BD, Dhaka</p>
+          <p class="desc">Divisional coordinator for IT-based work, including website development and e-commerce site maintenance.</p>
+          <span class="km">KM 96</span></article>
+        <article class="town reveal from-l"><span class="townsign">London</span>
+          <p class="date">Jan 2022 — Early 2025</p><h3>Head of Administrator &amp; IT</h3>
+          <p class="where">Active Care Education LTD, Dartford, London</p>
+          <p class="desc">Led IT and administrative operations — student records, data security protocols, telecommunications systems, and staff technical training.</p>
+          <span class="km">KM 8,000</span></article>
+        <article class="town reveal from-r"><span class="townsign">Narail</span>
+          <p class="date">Apr 2025 — Ongoing</p><h3>Literacy Facilitator</h3>
+          <p class="where">Room to Read Bangladesh, Narail</p>
+          <p class="desc">Leading field-level literacy program delivery — school visits, teacher training, library facilitation, and student tracking across the Narail Sadar upazila.</p>
+          <span class="km">KM 8,180 · You are here</span></article>
+      </div>
+    </div>
+  </section>
+
+  <div class="gantry rev" aria-hidden="true"><div class="track" id="mtrack2"></div></div>
+
+  <section id="skills" data-stop="Stop 3 — The Garage">
+    <div class="wrap">
+      <div class="stophead">
+        <span class="milestone reveal">Stop 03 · KM 120 · The Garage</span>
+        <h2 class="reveal">Systems &amp; <span class="hl">Skills</span></h2>
+        <p class="sub reveal">Two skill sets, one working style — precise, documented, and built to hold up under real use. Check the fuel gauges.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Skill categories">
+        <button class="on" data-tab="tech" role="tab" aria-selected="true">Technical</button>
+        <button data-tab="prof" role="tab" aria-selected="false">Professional</button>
+        <button data-tab="field" role="tab" aria-selected="false">Field Practice</button>
+      </div>
+      <div class="skillpanel on" id="panel-tech"></div>
+      <div class="skillpanel" id="panel-prof"></div>
+      <div class="skillpanel" id="panel-field" style="grid-template-columns:1fr"><div class="chips" id="chips"></div></div>
+    </div>
+  </section>
+
+  <section id="education" data-stop="Stop 4 — School">
+    <div class="wrap">
+      <div class="stophead">
+        <span class="milestone reveal">Stop 04 · KM 160 · School</span>
+        <h2 class="reveal">Education &amp;<br><span class="o">Certification</span></h2>
+      </div>
+      <div class="bento" id="educards"></div>
+      <div class="stophead" style="margin-top:110px">
+        <span class="milestone reveal">Trophy Shelf</span>
+        <h2 class="reveal">Achieve<span class="hl">ments</span></h2>
+      </div>
+      <div class="bento" id="awards"></div>
+    </div>
+  </section>
+
+  <section id="projects" data-stop="Stop 5 — Built Things">
+    <div class="wrap">
+      <div class="stophead">
+        <span class="milestone reveal">Stop 05 · KM 205 · Built in the Garage</span>
+        <h2 class="reveal">Selected <span class="gr">Projects</span></h2>
+        <p class="sub reveal">Small tools, real problems — fake-news flags, travel guidance, and classroom management.</p>
+      </div>
+      <div class="bento" id="projcards"></div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact" data-stop="Destination">
+    <div class="wrap">
+      <div class="destboard reveal">
+        <span class="milestone">Final Stop · Destination</span>
+        <h2>Reach out,<br><span class="hl">anytime.</span></h2>
+        <p class="sub" style="box-shadow:none;border:none;background:none;padding:0">Open to conversations on literacy program work, education technology, or systems &amp; automation projects. Park here — the kettle is on.</p>
+        <div class="contacts">
+          <a href="mailto:ahsanhabibnobel@gmail.com">✉&nbsp; ahsanhabibnobel@gmail.com</a>
+          <a href="tel:+8801855333547">☎&nbsp; +88 0 18553-33547</a>
+          <a href="https://linkedin.com/in/amhsanhabibnobel" target="_blank" rel="noopener">in/ amhsanhabibnobel</a>
+          <a href="https://twitter.com/ahsan_h_nobel" target="_blank" rel="noopener">@ ahsan_h_nobel</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap foot"><span>© 2026 Ahsan Habib Nobel</span><span>Narail · Dhaka · London</span><span>পড়ো — keep reading</span></div></footer>
+</div><!-- /world -->
+
+<div id="dash" role="group" aria-label="Car dashboard — drive controls">
+  <div id="wheelWrap">
+    <svg id="wheel" viewBox="0 0 100 100" role="slider" aria-label="Steering wheel — drag to steer" aria-valuemin="-120" aria-valuemax="120" aria-valuenow="0" tabindex="0">
+      <circle cx="50" cy="50" r="44" fill="none" stroke="#0a0f18" stroke-width="11"/>
+      <circle cx="50" cy="50" r="44" fill="none" stroke="#3d4c66" stroke-width="5"/>
+      <path d="M50 50 L12 38 M50 50 L88 38 M50 50 L50 90" stroke="#3d4c66" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="50" cy="50" r="15" fill="#e63946" stroke="#0a0f18" stroke-width="3"/>
+      <text x="50" y="56" text-anchor="middle" font-family="'Hind Siliguri',sans-serif" font-weight="700" font-size="14" fill="#fff">অ</text>
+      <circle cx="50" cy="7" r="5" fill="#ffd23f"/>
+    </svg>
+    <span class="lab">Drag to steer</span>
+  </div>
+  <div id="cluster">
+    <div class="indicators"><span class="ind" id="indL">◀</span><span class="ind" id="indR">▶</span></div>
+    <svg id="speedo" viewBox="0 0 170 96" aria-hidden="true">
+      <path d="M18 82 A72 72 0 0 1 152 82" fill="none" stroke="#3d4c66" stroke-width="9" stroke-linecap="round"/>
+      <path d="M18 82 A72 72 0 0 1 152 82" fill="none" stroke="#ffd23f" stroke-width="9" stroke-linecap="round"
+        stroke-dasharray="226" stroke-dashoffset="226" id="speedArc"/>
+      <g font-family="'Space Mono',monospace" font-size="10" fill="#8fa5c9" font-weight="700">
+        <text x="12" y="94">0</text><text x="78" y="18">60</text><text x="140" y="94">120</text>
+      </g>
+      <g id="needle"><path d="M85 82 L85 26" stroke="#e63946" stroke-width="4.5" stroke-linecap="round"/></g>
+      <circle cx="85" cy="82" r="8" fill="#ffd23f" stroke="#0a0f18" stroke-width="2.5"/>
+    </svg>
+    <div id="dashRead">
+      <span><b id="kmh">0</b> km/h</span>
+      <span>GEAR<span class="gear" id="gear">P</span></span>
+      <span class="odoWrap">ODO <b id="odo">000.0</b> km</span>
+    </div>
+  </div>
+  <div id="pedals">
+    <div id="dashBtns">
+      <button class="dbtn" id="hornBtn" aria-label="Honk the horn">♪</button>
+      <button class="dbtn" id="lightBtn" aria-label="Toggle headlights and night mode" aria-pressed="false">☾</button>
+    </div>
+    <button class="pedal" id="revBtn" aria-label="Hold to reverse">Rev</button>
+    <button class="pedal" id="brakeBtn" aria-label="Hold to brake">Brake</button>
+    <button class="pedal" id="gasBtn" aria-label="Hold to accelerate">Gas ▲</button>
+  </div>
+  <p id="nextStop">Next — <b>Field Office</b></p>
+</div>
+
+<script>
+(function(){
+"use strict";
+document.documentElement.classList.add("js");
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- ignition ---------- */
+var loader=document.getElementById("loader");
+if(reduced){loader.remove();}
+else setTimeout(function(){loader.classList.add("done");setTimeout(function(){loader.remove();},700);},430);
+
+/* ---------- data ---------- */
+var duties=[
+ ["Monitoring","School Visits & Observation","Regular visits to government primary schools to observe literacy instruction and library sessions in progress."],
+ ["Training","Teacher Training & Coaching","Facilitating Training-of-Trainers and Master Trainer workshops for Grade 1–3 Bangla reading skill development, plus lead coaching support for head teachers."],
+ ["Libraries","Library Program Facilitation","Setting up and sustaining classroom and school library routines so students build independent reading habits."],
+ ["Data","Student Progress Tracking","Recording reading assessment data and analyzing pre-/post-test results to measure the impact of each training batch."],
+ ["Logistics","Workbook & Material Distribution","Coordinating delivery of reading materials and workbooks across partner schools, with full challan documentation."],
+ ["Documentation","Case Study Writing","Producing structured student and teacher case studies following Room to Read's Story Collection templates."],
+ ["Liaison","Stakeholder Communication","Formal Bangla and English correspondence with headteachers, the Upazila Education Office, and internal colleagues."],
+ ["Reporting","Field Reporting","Writing field visit reports covering coaching initiatives, program milestones, and training outcomes."]];
+document.getElementById("duties").innerHTML=duties.map(function(d,i){
+  return '<div class="duty'+(i===0?' open':'')+'"><button class="duty-head" aria-expanded="'+(i===0)+'">'+
+   '<span class="n">0'+(i+1)+'</span><span class="t">'+d[1]+'</span><span class="tag">'+d[0]+'</span>'+
+   '<span class="plus">+</span></button><div class="duty-body"><p>'+d[2]+'</p></div></div>';
+}).join("");
+
+var tech=[["System Maintenance & Monitoring",100],["Database & Info Management",100],["Cloud API",100],["ERP",100],
+ ["Linux",90],["Windows Server",90],["Website Management",90],["Microprocessor Development",80],["C",80],["Super Computer Architecture",75]];
+var prof=[["Microsoft 365",100],["G-Suite",100],["Human Resource Management",100],["CRM",100],
+ ["Analytical & Problem Solving",90],["Content Writing",80]];
+function skillHTML(s){return '<div class="skill"><div class="row"><span>'+s[0]+'</span><span class="pct" data-pct="'+s[1]+'">0%</span></div>'+
+ '<div class="fuel"><i data-w="'+s[1]+'"></i></div></div>';}
+document.getElementById("panel-tech").innerHTML=tech.map(skillHTML).join("");
+document.getElementById("panel-prof").innerHTML=prof.map(skillHTML).join("");
+var chips=["Teacher Training & Facilitation","Bangla & English Report Writing","Stakeholder & Community Liaison",
+ "Student Assessment & Data Tracking","Case Study Documentation","Workbook Logistics"];
+document.getElementById("chips").innerHTML=chips.map(function(c){return '<span class="chip">'+c+'</span>';}).join("");
+
+var edu=[["2019 – 2023","BSc. Computer Science & Engineering","Daffodil International University, Dhaka","CGPA 3.66 / 4.00"],
+ ["2016 – 2018","Higher School Certificate — Science","Uttara High School and College, Dhaka",""],
+ ["2014 – 2016","Secondary School Certificate — Science","Uttara High School and College, Dhaka",""],
+ ["2018","IELTS — 7.0 / 9 Band","Issued by British Council",""],
+ ["Languages","Bangla & English","Fluent — professional working proficiency in both","+ Basic Spanish"]];
+document.getElementById("educards").innerHTML=edu.map(function(e,i){
+  return '<article class="card reveal '+(i%2?'from-r':'from-l')+'"><p class="yr">'+e[0]+'</p><h4>'+e[1]+'</h4><p>'+e[2]+'</p>'+
+   (e[3]?'<span class="extra">'+e[3]+'</span>':'')+'</article>';}).join("");
+
+var awards=[["★","Best Presenter","Battle of Mind 2.0 — Presentation Competition"],
+ ["1","Winner","Social Business Creation, University of Montreal, 2021"],
+ ["1","Winner","DIU-Khudeghor Android App Development Contest"],
+ ["1","Winner","Digital Marketing Workshop"],
+ ["F","Finalist","Hult Prize 2020 — Regional Division"],
+ ["F","Finalist","Hult Prize 2019 — Intra-University DIU, SBSF Case Competition"]];
+document.getElementById("awards").innerHTML=awards.map(function(a,i){
+  return '<article class="card reveal '+(i%2?'from-r':'from-l')+'"><div class="award"><div class="medal">'+a[0]+
+   '</div><div><h4>'+a[1]+'</h4><p>'+a[2]+'</p></div></div></article>';}).join("");
+
+var projs=[["Python","2022","Tai Naki","A browser extension for on-stream fake-news flag detection.","তাই"],
+ ["Java · Flutter","2022","Metro Pai","A simple travel guideline app built with Google Maps integration.","মেট্রো"],
+ ["Java Swing","2020","Class Management Tool","A realtime-database-backed tool for managing class sections.","শ্রেণি"]];
+document.getElementById("projcards").innerHTML=projs.map(function(p,i){
+  return '<article class="card proj reveal '+(i%2?'from-r':'from-l')+'"><p class="tech">'+p[0]+'</p><span class="yr">'+p[1]+
+   '</span><h4>'+p[2]+'</h4><p>'+p[3]+'</p><span class="arrow">→</span><span class="ghost">'+p[4]+'</span></article>';}).join("");
+
+function marquee(id,words){
+  var seq=words.map(function(w,i){return '<span class="'+(i%2?'o':'')+'">'+w+'</span><b>✦</b>';}).join("");
+  document.getElementById(id).innerHTML=seq+seq+seq+seq;
+}
+marquee("mtrack1",["Literacy Facilitator","Teacher Trainer","Systems Administrator","Library Builder","Data Storyteller"]);
+marquee("mtrack2",["Narail","Dhaka","London","পড়ো","শেখো","এগিয়ে যাও"]);
+
+var roles=["Literacy Facilitator","Teacher Trainer & Coach","Systems Administrator","Library Program Builder","Student Data Analyst"];
+var rolestack=document.getElementById("rolestack");
+rolestack.innerHTML=roles.concat(roles[0]).map(function(r){return "<span>"+r+"</span>";}).join("");
+if(!reduced){
+  var ri=0;
+  setInterval(function(){
+    ri++;rolestack.style.transform="translateY(-"+(ri*1.65)+"em)";
+    if(ri===roles.length)setTimeout(function(){rolestack.style.transition="none";ri=0;
+      rolestack.style.transform="translateY(0)";
+      requestAnimationFrame(function(){rolestack.style.transition="";});},640);
+  },2400);
+}
+
+var clock=document.getElementById("clock");
+function tickClock(){
+  try{clock.textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true,timeZone:"Asia/Dhaka"}).format(new Date());}
+  catch(e){clock.textContent="Narail";}
+}
+tickClock();setInterval(tickClock,1000);
+
+/* ---------- road geometry ---------- */
+var world=document.getElementById("world"),roadSvg=document.getElementById("roadSvg"),
+    scenery=document.getElementById("scenery"),car=document.getElementById("car");
+function isMobile(){return innerWidth<=760;}
+function roadWidth(){return isMobile()?58:118;}
+function centerX(y){
+  if(isMobile())return 42+Math.sin(y/560)*7;
+  var amp=Math.min(42,innerWidth*0.04);
+  return world.clientWidth/2+Math.sin(y/640)*amp+Math.sin(y/1750)*amp*0.35;
+}
+function slope(y){return (centerX(y+12)-centerX(y-12))/24;}
+var seed=7;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+var treeSVG='<svg viewBox="0 0 56 76" width="56" height="76"><rect x="24" y="46" width="8" height="28" rx="3" fill="#7a4a21" stroke="#13233f" stroke-width="2"/>'+
+ '<circle cx="28" cy="30" r="24" fill="#1e9e57" stroke="#13233f" stroke-width="2.5"/><circle cx="14" cy="42" r="14" fill="#27b765" stroke="#13233f" stroke-width="2.5"/>'+
+ '<circle cx="43" cy="42" r="14" fill="#178a49" stroke="#13233f" stroke-width="2.5"/><circle cx="22" cy="26" r="4" fill="#ffd23f"/><circle cx="36" cy="36" r="4" fill="#e63946"/></svg>';
+function buildRoad(){
+  var W=world.clientWidth,H=world.scrollHeight;
+  roadSvg.setAttribute("viewBox","0 0 "+W+" "+H);
+  roadSvg.setAttribute("width",W);roadSvg.setAttribute("height",H);
+  var d="",step=36;
+  for(var y=-60;y<=H+60;y+=step)d+=(y===-60?"M":"L")+centerX(Math.max(y,0)).toFixed(1)+" "+y+" ";
+  var rw=roadWidth();
+  roadSvg.innerHTML=
+    '<path d="'+d+'" fill="none" stroke="#f7f9fc" stroke-width="'+(rw+16)+'" stroke-linecap="round"/>'+
+    '<path d="'+d+'" fill="none" stroke="var(--asphalt)" stroke-width="'+rw+'" stroke-linecap="round"/>'+
+    '<path d="'+d+'" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="'+(rw-18)+'" stroke-linecap="round" stroke-dasharray="2 9999"/>'+
+    '<path d="'+d+'" fill="none" stroke="#ffd23f" stroke-width="5" stroke-dasharray="36 32" stroke-linecap="round"/>';
+  /* roadside scenery */
+  seed=7;var html="",km=5;
+  for(var sy=760;sy<H-240;sy+=330+Math.floor(rnd()*170)){
+    var side=rnd()>0.5?1:-1,cx=centerX(sy);
+    if(isMobile()){
+      if(rnd()>0.55)html+='<span class="km-sign" style="left:'+(cx+2)+'px;top:'+sy+'px">KM '+km+'</span>';
+    }else{
+      var x=cx+side*(rw/2+52+rnd()*16),kind=rnd();
+      if(kind<0.52)html+='<span class="tree" style="left:'+x+'px;top:'+sy+'px">'+treeSVG+'</span>';
+      else if(kind<0.78)html+='<span class="km-sign" style="left:'+x+'px;top:'+sy+'px">KM '+km+'</span>';
+      else html+='<span class="pond" style="left:'+(cx+side*(rw/2+78))+'px;top:'+sy+'px"></span>';
+    }
+    km+=5+Math.floor(rnd()*14);
+  }
+  scenery.innerHTML=html;
+}
+
+/* ---------- stops ---------- */
+var stopEls=[].slice.call(document.querySelectorAll("[data-stop]"));
+var stopTops=[];
+function measureStops(){
+  stopTops=stopEls.map(function(el){return el.getBoundingClientRect().top+window.scrollY;});
+}
+var toast=document.getElementById("toast"),toastTimer=null;
+function showToast(msg){
+  toast.textContent=msg;toast.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove("show");},1900);
+}
+
+/* ---------- driving state ---------- */
+var lane=0,laneTarget=0,wheelAngle=0,wheelTarget=0;
+var driveVel=0,gasHeld=false,brakeHeld=false,revHeld=false;
+var driveAnim=null,odo=0,wheelSpin=0,lastPuff=0;
+var prevY=window.scrollY,prevT=performance.now(),smoothVel=0,lastStopIdx=-1,carDocY=0,carDocX=0;
+var kmhEl=document.getElementById("kmh"),gearEl=document.getElementById("gear"),odoEl=document.getElementById("odo"),
+    needle=document.getElementById("needle"),speedArc=document.getElementById("speedArc"),
+    nextStopEl=document.getElementById("nextStop"),wheel=document.getElementById("wheel"),
+    indL=document.getElementById("indL"),indR=document.getElementById("indR"),
+    speedlines=document.getElementById("speedlines");
+var carWheels=[document.getElementById("wfl"),document.getElementById("wfr"),
+               document.getElementById("wrl"),document.getElementById("wrr")];
+var navLinks=[].slice.call(document.querySelectorAll(".navlinks a"));
+
+function driveTo(targetY,label){
+  var dist=Math.abs(targetY-window.scrollY);
+  if(dist<8)return;
+  driveAnim={from:window.scrollY,to:targetY,start:performance.now(),
+             dur:Math.min(3200,Math.max(950,dist*0.62)),label:label};
+  showToast("Driving to "+label+" →");
+}
+document.querySelectorAll("[data-drive]").forEach(function(a){
+  a.addEventListener("click",function(e){
+    var href=a.getAttribute("href");
+    if(!href||href.charAt(0)!=="#")return;
+    e.preventDefault();
+    var el=href==="#top"?document.body:document.querySelector(href);
+    if(!el)return;
+    var y=href==="#top"?0:el.getBoundingClientRect().top+window.scrollY-70;
+    driveTo(Math.max(0,y),a.getAttribute("data-drive"));
+  });
+});
+["wheel","touchmove"].forEach(function(ev){
+  addEventListener(ev,function(){driveAnim=null;},{passive:true});
+});
+
+/* pedals */
+function hold(btn,set){
+  function on(e){e.preventDefault();driveAnim=null;set(true);btn.classList.add("pressed");}
+  function off(){set(false);btn.classList.remove("pressed");}
+  btn.addEventListener("pointerdown",on);
+  btn.addEventListener("pointerup",off);
+  btn.addEventListener("pointerleave",off);
+  btn.addEventListener("pointercancel",off);
+  btn.addEventListener("contextmenu",function(e){e.preventDefault();});
+}
+hold(document.getElementById("gasBtn"),function(v){gasHeld=v;});
+hold(document.getElementById("brakeBtn"),function(v){brakeHeld=v;});
+hold(document.getElementById("revBtn"),function(v){revHeld=v;});
+
+/* steering wheel drag */
+var steering=false;
+function wheelPoint(e){
+  var r=wheel.getBoundingClientRect();
+  return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI+90;
+}
+wheel.addEventListener("pointerdown",function(e){
+  steering=true;wheel.setPointerCapture(e.pointerId);e.preventDefault();
+});
+wheel.addEventListener("pointermove",function(e){
+  if(!steering)return;
+  var a=wheelPoint(e);
+  while(a>180)a-=360;while(a<-180)a+=360;
+  wheelTarget=Math.max(-120,Math.min(120,a));
+  laneTarget=(wheelTarget/120)*(isMobile()?13:26);
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  wheel.addEventListener(ev,function(){steering=false;wheelTarget=0;laneTarget=0;});
+});
+wheel.addEventListener("keydown",function(e){
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    e.preventDefault();
+    wheelTarget=Math.max(-120,Math.min(120,wheelTarget+(e.key==="ArrowLeft"?-40:40)));
+    laneTarget=(wheelTarget/120)*(isMobile()?13:26);
+  }
+});
+
+/* horn + headlights */
+var audioCtx=null,honkBubble=document.getElementById("honkBubble");
+function honk(){
+  honkBubble.classList.add("show");
+  car.animate([{scale:"1"},{scale:"1.09"},{scale:"1"}],{duration:340,easing:"ease-out"});
+  setTimeout(function(){honkBubble.classList.remove("show");},950);
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    [392,494].forEach(function(freq){
+      var o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
+      o.type="square";o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.055,t+0.03);
+      g.gain.setValueAtTime(0.055,t+0.24);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.38);
+      o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.4);
+    });
+  }catch(err){}
+}
+document.getElementById("hornBtn").addEventListener("click",honk);
+var lightBtn=document.getElementById("lightBtn");
+lightBtn.addEventListener("click",function(){
+  var night=document.body.classList.toggle("night");
+  lightBtn.classList.toggle("on",night);
+  lightBtn.setAttribute("aria-pressed",night);
+  showToast(night?"Headlights on — night drive":"Headlights off — daylight");
+});
+
+/* keyboard driving */
+var keys={};
+addEventListener("keydown",function(e){
+  var k=e.key.toLowerCase();
+  if(k==="h"){honk();return;}
+  if(["w","s","a","d","arrowleft","arrowright"].indexOf(k)===-1)return;
+  if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
+  keys[k]=true;driveAnim=null;
+  if(k==="arrowleft"||k==="arrowright")e.preventDefault();
+});
+addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
+
+/* exhaust puffs */
+function puff(x,y){
+  var p=document.createElement("span");p.className="puff";
+  p.style.left=(x-11)+"px";p.style.top=(y-11)+"px";
+  world.appendChild(p);
+  p.animate([
+    {transform:"translate(0,0) scale(.5)",opacity:.95},
+    {transform:"translate("+((Math.random()-.5)*36)+"px,"+(46+Math.random()*30)+"px) scale(2.1)",opacity:0}
+  ],{duration:760,easing:"ease-out"}).onfinish=function(){p.remove();};
+}
+
+/* ---------- main loop ---------- */
+function frame(now){
+  var dt=Math.min((now-prevT)/1000,0.05);prevT=now;
+  if(dt<=0)dt=0.016;
+
+  /* drive-to animation */
+  if(driveAnim){
+    var p=Math.min((now-driveAnim.start)/driveAnim.dur,1);
+    var e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+    window.scrollTo(0,driveAnim.from+(driveAnim.to-driveAnim.from)*e);
+    if(p>=1){showToast("Arrived — "+driveAnim.label);driveAnim=null;}
+  }
+  /* pedals / keys physics */
+  var gas=gasHeld||keys["w"],rev=revHeld||keys["s"],brake=brakeHeld;
+  if(gas)driveVel+=2600*dt;
+  if(rev)driveVel-=2000*dt;
+  if(brake)driveVel-=driveVel*Math.min(1,7*dt);
+  if(!gas&&!rev)driveVel-=driveVel*Math.min(1,1.15*dt);
+  driveVel=Math.max(-950,Math.min(2350,driveVel));
+  if(Math.abs(driveVel)>4&&!driveAnim){
+    window.scrollBy(0,driveVel*dt);
+    var maxScroll=document.documentElement.scrollHeight-innerHeight;
+    if(window.scrollY<=0||window.scrollY>=maxScroll-1)driveVel=0;
+  }
+  /* keyboard steering */
+  if(keys["a"]||keys["arrowleft"]){wheelTarget=Math.max(-120,wheelTarget-320*dt);laneTarget=(wheelTarget/120)*(isMobile()?13:26);}
+  if(keys["d"]||keys["arrowright"]){wheelTarget=Math.min(120,wheelTarget+320*dt);laneTarget=(wheelTarget/120)*(isMobile()?13:26);}
+  if(!steering&&!keys["a"]&&!keys["d"]&&!keys["arrowleft"]&&!keys["arrowright"]){
+    wheelTarget-=wheelTarget*Math.min(1,2.6*dt);
+    laneTarget-=laneTarget*Math.min(1,2.6*dt);
+  }
+  wheelAngle+=(wheelTarget-wheelAngle)*Math.min(1,14*dt);
+  lane+=(laneTarget-lane)*Math.min(1,9*dt);
+  wheel.style.transform="rotate("+wheelAngle+"deg)";
+  wheel.setAttribute("aria-valuenow",Math.round(wheelAngle));
+
+  /* velocity / instruments */
+  var y=window.scrollY,dy=y-prevY;prevY=y;
+  var instVel=dy/dt;
+  smoothVel+=(instVel-smoothVel)*Math.min(1,9*dt);
+  if(Math.abs(smoothVel)<3&&Math.abs(dy)<0.5)smoothVel=0;
+  odo+=Math.abs(dy)/850;wheelSpin+=dy*0.55;
+  var kmh=Math.min(128,Math.round(Math.abs(smoothVel)*0.055));
+  kmhEl.textContent=kmh;
+  needle.style.transform="rotate("+(-118+(kmh/128)*236)+"deg)";
+  speedArc.style.strokeDashoffset=226-(kmh/128)*226;
+  gearEl.textContent=Math.abs(smoothVel)<14?"P":(smoothVel>0?"D":"R");
+  gearEl.style.background=Math.abs(smoothVel)<14?"#3d5a80":(smoothVel>0?"#0b8a4b":"#e63946");
+  odoEl.textContent=odo.toFixed(1).padStart(5,"0");
+  speedlines.style.opacity=reduced?0:Math.max(0,Math.min(.75,(kmh-62)/90));
+
+  /* car on the road */
+  var H=world.scrollHeight;
+  carDocY=Math.max(330,Math.min(y+innerHeight*0.57,H-300));
+  carDocX=centerX(carDocY)+lane;
+  var ang=180-Math.atan(slope(carDocY)+lane*0.004)*180/Math.PI;
+  var bounce=reduced?0:Math.sin(now/46)*Math.min(2.2,Math.abs(smoothVel)/650);
+  car.style.transform="translate("+(carDocX-car.offsetWidth/2)+"px,"+(carDocY-car.offsetHeight/2+bounce)+"px) rotate("+ang+"deg)";
+  carWheels.forEach(function(w){w.style.transform="rotate("+wheelSpin+"deg)";});
+  if(!reduced&&Math.abs(smoothVel)>260&&now-lastPuff>150){
+    lastPuff=now;
+    puff(carDocX-Math.sin(ang*Math.PI/180)*(isMobile()?44:72),
+         carDocY-Math.cos(ang*Math.PI/180)*(isMobile()?44:72));
+  }
+
+  /* indicators: curve + steering */
+  var curve=slope(carDocY);
+  var blinkOn=Math.floor(now/420)%2===0;
+  indL.classList.toggle("on",blinkOn&&(curve<-0.16||wheelAngle<-38));
+  indR.classList.toggle("on",blinkOn&&(curve>0.16||wheelAngle>38));
+
+  /* stops / nav / next stop */
+  var current=-1;
+  for(var i=0;i<stopTops.length;i++)if(carDocY>=stopTops[i]-40)current=i;
+  if(current!==lastStopIdx){
+    if(lastStopIdx!==-1&&current>=0)showToast(stopEls[current].getAttribute("data-stop"));
+    lastStopIdx=current;
+  }
+  var next=current+1;
+  var nextLabel=next<stopEls.length?stopEls[next].getAttribute("data-stop"):"";
+  if(innerWidth<=760)nextLabel=nextLabel.replace(/^Stop \d+ — /,"");
+  nextStopEl.innerHTML=next<stopEls.length
+    ? "Next — <b>"+nextLabel+"</b>"
+    : "<b>Destination reached</b> — park &amp; say hello";
+  navLinks.forEach(function(a,i){a.classList.toggle("active",i===current-1);});
+
+  requestAnimationFrame(frame);
+}
+
+/* ---------- reveals, counters, skills ---------- */
+function animateCount(el){
+  if(el.dataset.done)return;el.dataset.done="1";
+  var target=+el.getAttribute("data-count"),t0=null;
+  (function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/1300,1);
+    el.textContent=Math.round(target*(1-Math.pow(1-p,3)));
+    if(p<1)requestAnimationFrame(step);})(performance.now());
+}
+function animatePanel(panel){
+  panel.querySelectorAll(".skill").forEach(function(skill,i){
+    var bar=skill.querySelector(".fuel i"),pct=skill.querySelector(".pct"),w=+bar.getAttribute("data-w");
+    bar.style.transitionDelay=(i*65)+"ms";bar.style.width="0";
+    requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.width=w+"%";});});
+    var t0=null;
+    setTimeout(function step(){
+      if(!t0)t0=performance.now();
+      var p=Math.min((performance.now()-t0)/1250,1);
+      pct.textContent=Math.round(w*(1-Math.pow(1-p,3)))+"%";
+      if(p<1)requestAnimationFrame(step);
+    },i*65);
+  });
+}
+document.querySelectorAll(".tabs button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll(".tabs button").forEach(function(b){b.classList.remove("on");b.setAttribute("aria-selected","false");});
+    btn.classList.add("on");btn.setAttribute("aria-selected","true");
+    document.querySelectorAll(".skillpanel").forEach(function(p){p.classList.remove("on");});
+    var panel=document.getElementById("panel-"+btn.getAttribute("data-tab"));
+    panel.classList.add("on");animatePanel(panel);
+    setTimeout(relayout,80);
+  });
+});
+document.querySelectorAll(".duty").forEach(function(duty){
+  var body=duty.querySelector(".duty-body"),head=duty.querySelector(".duty-head");
+  if(duty.classList.contains("open"))body.style.maxHeight=body.scrollHeight+"px";
+  head.addEventListener("click",function(){
+    var wasOpen=duty.classList.contains("open");
+    document.querySelectorAll(".duty.open").forEach(function(o){
+      o.classList.remove("open");o.querySelector(".duty-body").style.maxHeight="0";
+      o.querySelector(".duty-head").setAttribute("aria-expanded","false");});
+    if(!wasOpen){duty.classList.add("open");body.style.maxHeight=body.scrollHeight+"px";
+      head.setAttribute("aria-expanded","true");}
+    setTimeout(relayout,560);
+  });
+});
+var io=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(!e.isIntersecting)return;
+    e.target.classList.add("in");
+    e.target.querySelectorAll("[data-count]").forEach(animateCount);
+    io.unobserve(e.target);
+  });
+},{threshold:.06,rootMargin:"0px 0px 60px 0px"});
+document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+var skillSeen=false;
+var sio=new IntersectionObserver(function(entries){
+  if(entries[0].isIntersecting&&!skillSeen){skillSeen=true;animatePanel(document.getElementById("panel-tech"));sio.disconnect();}
+},{threshold:.15});
+sio.observe(document.getElementById("skills"));
+setTimeout(function(){document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});},6500);
+
+/* ---------- layout ---------- */
+function relayout(){buildRoad();measureStops();}
+relayout();
+requestAnimationFrame(frame);
+addEventListener("load",function(){relayout();setTimeout(relayout,450);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){relayout();});
+var resizeTimer=null;
+addEventListener("resize",function(){clearTimeout(resizeTimer);resizeTimer=setTimeout(relayout,160);});
+setTimeout(function(){if(window.scrollY<10)showToast("Scroll or hold GAS to drive");},1500);
+})();
+</script>
+</body>
+</html>
